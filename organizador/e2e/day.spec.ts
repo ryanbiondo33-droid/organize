@@ -77,7 +77,7 @@ test('capturas claro e escuro', async ({ browser }) => {
     await page.getByLabel('Título').fill('Trocar a lâmpada')
     await page.getByLabel(/Data/).fill('')
     await page.getByRole('button', { name: 'Salvar' }).click()
-    await page.screenshot({ path: `/tmp/claude-0/s/459218472175/scratchpad/day-${colorScheme}.png`, fullPage: true })
+    if (process.env.SCREENSHOT_DIR) await page.screenshot({ path: `${process.env.SCREENSHOT_DIR}/day-${colorScheme}.png`, fullPage: true })
     await ctx.close()
   }
 })

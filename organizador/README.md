@@ -1,32 +1,37 @@
-# React + TypeScript + Vite
+# Organizador
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Planejador pessoal (dia, semana e mês) com tarefas, compromissos e hábitos. Funciona offline como PWA e, opcionalmente, sincroniza entre aparelhos via Supabase (login por link mágico).
 
-Currently, two official plugins are available:
+## Desenvolvimento
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
-
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```bash
+npm install
+npm run dev
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+Sem variáveis de ambiente o app roda em modo somente local (dados no navegador).
+
+## Variáveis de ambiente
+
+Copie `.env.example` para `.env.local` e preencha:
+
+- `VITE_SUPABASE_URL`: URL do projeto Supabase
+- `VITE_SUPABASE_ANON_KEY`: chave anônima (anon) do projeto
+
+## Banco de dados (Supabase)
+
+Aplique as migrações de `supabase/migrations/` em ordem, pelo SQL Editor do painel ou com `supabase db push`. Em Authentication, habilite o login por e-mail (link mágico) e adicione a URL do site em Redirect URLs.
+
+## Testes
+
+```bash
+TZ=America/Sao_Paulo npm test        # unitários (vitest)
+npx playwright test --trace off      # e2e (modo local)
+npx playwright test -c playwright.pwa.config.ts --trace off   # PWA offline (build de produção)
+```
+
+## Publicação (Netlify)
+
+O `netlify.toml` já define o build (`npm run build`), a pasta publicada (`dist`) e o redirecionamento SPA. Conecte o repositório no Netlify, defina `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY` em Site settings > Environment variables e publique.
+
+Para regenerar os ícones: `node scripts/make-icons.mjs`.
