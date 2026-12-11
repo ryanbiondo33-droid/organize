@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { Session } from '@supabase/supabase-js'
-import { addDays, toISODate, type ISODate } from '../lib/dates'
+import { addDays, parseISODate, toISODate, weekDays, type ISODate } from '../lib/dates'
 import type { Habit, Item } from '../lib/model'
 import { store } from '../store/useStore'
 import { supabase } from '../sync/supabase'
@@ -11,9 +11,31 @@ import { Inbox } from './Inbox'
 import { HabitActionsContext, ItemEditor, type EditTarget } from './ItemEditor'
 import { RowActionsContext } from './ItemRow'
 import { Login } from './Login'
+import { MonthView } from './MonthView'
+import { WeekView } from './WeekView'
 
 type View = 'day' | 'week' | 'month'
 type Theme = 'auto' | 'light' | 'dark'
+const MONTHS = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro']
+const PREV: Record<View, string> = { day: 'Dia anterior', week: 'Semana anterior', month: 'Mês anterior' }
+const NEXT: Record<View, string> = { day: 'Próximo dia', week: 'Próxima semana', month: 'Próximo mês' }
+
+function addMonths(s: ISODate, n: number): ISODate {
+  const d = parseISODate(s)
+  return toISODate(new Date(d.getFullYear(), d.getMonth() + n, 1))
+}
+
+function title(view: View, date: ISODate): string {
+  const d = parseISODate(date)
+  if (view === 'month') return `${MONTHS[d.getMonth()][0].toUpperCase()}${MONTHS[d.getMonth()].slice(1)} ${d.getFullYear()}`
+  const w = weekDays(date)
+  const a = parseISODate(w[0])
+  const b = parseISODate(w[6])
+  return a.getMonth() === b.getMonth()
+    ? `${a.getDate()} a ${b.getDate()} de ${MONTHS[b.getMonth()]}`
+    : `${a.getDate()} de ${MONTHS[a.getMonth()]} a ${b.getDate()} de ${MONTHS[b.getMonth()]}`
+}
+
 const VIEWS: [View, string][] = [
   ['day', 'Dia'],
   ['week', 'Semana'],
@@ -86,6 +108,7 @@ export default function App() {
     return () => clearTimeout(t)
   }, [error])
 
+  const step = (n: number) => (view === 'day' ? addDays(date, n) : view === 'week' ? addDays(date, 7 * n) : addMonths(date, n))
   const close = useCallback(() => setEditing(null), [])
   const rowActions = useMemo(() => ({ openItem: (item: Item) => setEditing({ mode: 'item', item }) }), [])
   const habitActions = useMemo(() => ({ openHabit: (habit: Habit) => setEditing({ mode: 'habit', habit }) }), [])
@@ -105,7 +128,7 @@ export default function App() {
   return (
     <RowActionsContext.Provider value={rowActions}>
       <HabitActionsContext.Provider value={habitActions}>
-        <div className="app">
+        <div className={view === 'day' ? 'app' : 'app wide'}>
           <header className="top">
             <nav className="tabs" aria-label="Visão">
               {VIEWS.map(([v, label]) => (
@@ -115,21 +138,20 @@ export default function App() {
               ))}
             </nav>
             <span className="grow" />
-            {view === 'day' && (
-              <div className="nav">
-                {date !== today && (
-                  <button type="button" className="today" onClick={() => setDate(today)}>
-                    Hoje
-                  </button>
-                )}
-                <button type="button" className="arr" aria-label="Dia anterior" onClick={() => setDate(addDays(date, -1))}>
-                  ‹
+            {view !== 'day' && <h1 className="ptitle">{title(view, date)}</h1>}
+            <div className="nav">
+              {date !== today && (
+                <button type="button" className="today" onClick={() => setDate(today)}>
+                  Hoje
                 </button>
-                <button type="button" className="arr" aria-label="Próximo dia" onClick={() => setDate(addDays(date, 1))}>
-                  ›
-                </button>
-              </div>
-            )}
+              )}
+              <button type="button" className="arr" aria-label={PREV[view]} onClick={() => setDate(step(-1))}>
+                ‹
+              </button>
+              <button type="button" className="arr" aria-label={NEXT[view]} onClick={() => setDate(step(1))}>
+                ›
+              </button>
+            </div>
             <details className="menu">
               <summary aria-label="Menu">⋯</summary>
               <div className="menu-pop">
@@ -143,16 +165,25 @@ export default function App() {
             </details>
           </header>
           <main>
-            {view === 'day' ? (
-              <DndProvider>
+            <DndProvider>
+              {view === 'day' ? (
                 <div className="day-layout">
                   <DayView date={date} />
                   <Inbox />
                 </div>
-              </DndProvider>
-            ) : (
-              <p className="soon">Em breve.</p>
-            )}
+              ) : view === 'week' ? (
+                <WeekView date={date} today={today} />
+              ) : (
+                <MonthView
+                  date={date}
+                  today={today}
+                  onOpenDay={(d) => {
+                    setDate(d)
+                    setView('day')
+                  }}
+                />
+              )}
+            </DndProvider>
           </main>
           <button type="button" className="fab" aria-label="Novo item" onClick={() => setEditing({ mode: 'new', date })}>
             +
