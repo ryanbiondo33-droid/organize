@@ -1,7 +1,13 @@
 import 'fake-indexeddb/auto'
-import { beforeEach, describe, expect, it } from 'vitest'
-import { clear } from 'idb-keyval'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { clear, get } from 'idb-keyval'
+import * as idb from 'idb-keyval'
 import { createStore } from './store'
+vi.mock('idb-keyval', async (orig) => {
+  const m = await orig<typeof import('idb-keyval')>()
+  return { ...m, setMany: vi.fn(m.setMany) }
+})
+
 import type { Item } from '../lib/model'
 
 const item = (o: Partial<Item> = {}): Item => ({
@@ -30,7 +36,7 @@ describe('store', () => {
     const box = s2.takeOutbox()
     expect(box).toHaveLength(1)
     expect(box[0].table).toBe('items')
-    s2.ackOutbox(box.map((c) => c.id))
+    await s2.ackOutbox(box.map((c) => c.id))
     expect(s2.takeOutbox()).toHaveLength(0)
   })
 
@@ -46,7 +52,7 @@ describe('store', () => {
     const s = createStore()
     await s.load()
     await s.upsertItem(item({ updated_at: 200 }))
-    s.ackOutbox(s.takeOutbox().map((c) => c.id))
+    await s.ackOutbox(s.takeOutbox().map((c) => c.id))
     await s.applyRemote([{ id: 'r', table: 'items', row: item({ title: 'velho', updated_at: 100 }), updated_at: 100 }])
     expect(s.getState().items[0].title).toBe('x')
     expect(s.takeOutbox()).toHaveLength(0)
@@ -81,5 +87,28 @@ describe('store', () => {
     await s.upsertItem(item())
     expect(n).toBe(1)
     un()
+  })
+
+  it('falha de persistência chega ao onError', async () => {
+    const s = createStore()
+    await s.load()
+    const errs: unknown[] = []
+    s.onError((e) => errs.push(e))
+    vi.mocked(idb.setMany).mockRejectedValueOnce(new Error('boom'))
+    await s.upsertItem(item())
+    expect(errs).toHaveLength(1)
+  })
+
+  it('mutação antes do load terminar não é sobrescrita', async () => {
+    const seed = createStore()
+    await seed.load()
+    await seed.upsertItem(item({ id: 'old' }))
+    const s = createStore()
+    const p = s.load()
+    const m = s.upsertItem(item({ id: 'new' }))
+    await Promise.all([p, m])
+    expect(s.getState().items.map((i) => i.id).sort()).toEqual(['new', 'old'])
+    const disk = (await get<Item[]>('org:items')) ?? []
+    expect(disk.map((i) => i.id).sort()).toEqual(['new', 'old'])
   })
 })

@@ -1,4 +1,4 @@
-import { get, set } from 'idb-keyval'
+import { getMany, setMany } from 'idb-keyval'
 import type { Habit, HabitCheck, Item } from '../lib/model'
 import type { ISODate } from '../lib/dates'
 
@@ -15,6 +15,7 @@ export type Store = {
   load(): Promise<void>
   getState(): State
   subscribe(fn: () => void): () => void
+  onError(fn: (e: unknown) => void): () => void
   upsertItem(i: Item): Promise<void>
   deleteItem(id: string): Promise<void>
   upsertHabit(h: Habit): Promise<void>
@@ -38,6 +39,8 @@ export function createStore(): Store {
   let outbox: Change[] = []
   let snapshot: State = { items: [], habits: [], checks: [] }
   const listeners = new Set<() => void>()
+  const errorHandlers = new Set<(e: unknown) => void>()
+  let loading: Promise<void> | null = null
 
   function rebuild() {
     snapshot = {
@@ -48,18 +51,37 @@ export function createStore(): Store {
   }
 
   async function persist() {
-    await Promise.all([
-      set('org:items', items),
-      set('org:habits', habits),
-      set('org:checks', checks),
-      set('org:outbox', outbox),
-    ])
+    try {
+      await setMany([
+        ['org:items', items],
+        ['org:habits', habits],
+        ['org:checks', checks],
+        ['org:outbox', outbox],
+      ])
+    } catch (e) {
+      if (errorHandlers.size === 0) console.error(e)
+      errorHandlers.forEach((h) => h(e))
+    }
   }
 
   async function commit() {
     rebuild()
     listeners.forEach((l) => l())
     await persist()
+  }
+
+  function ready(): Promise<void> {
+    return (loading ??= doLoad())
+  }
+
+  async function doLoad() {
+    const [i, h, c, o] = await getMany<unknown>(['org:items', 'org:habits', 'org:checks', 'org:outbox'])
+    items = (i as Item[]) ?? []
+    habits = (h as Habit[]) ?? []
+    checks = (c as HabitCheck[]) ?? []
+    outbox = (o as Change[]) ?? []
+    rebuild()
+    listeners.forEach((l) => l())
   }
 
   function enqueue(table: Change['table'], row: { updated_at: number }) {
@@ -77,15 +99,14 @@ export function createStore(): Store {
   }
 
   return {
-    async load() {
-      items = (await get<Item[]>('org:items')) ?? []
-      habits = (await get<Habit[]>('org:habits')) ?? []
-      checks = (await get<HabitCheck[]>('org:checks')) ?? []
-      outbox = (await get<Change[]>('org:outbox')) ?? []
-      rebuild()
-      listeners.forEach((l) => l())
-    },
+    load: ready,
     getState: () => snapshot,
+    onError(fn) {
+      errorHandlers.add(fn)
+      return () => {
+        errorHandlers.delete(fn)
+      }
+    },
     subscribe(fn) {
       listeners.add(fn)
       return () => {
@@ -93,11 +114,13 @@ export function createStore(): Store {
       }
     },
     async upsertItem(i) {
+      await ready()
       items = upsert(items, i, (x) => x.id === i.id)
       enqueue('items', i)
       await commit()
     },
     async deleteItem(id) {
+      await ready()
       const cur = items.find((x) => x.id === id)
       if (!cur) return
       const next = { ...cur, deleted: true, updated_at: Math.max(Date.now(), cur.updated_at + 1) }
@@ -106,11 +129,13 @@ export function createStore(): Store {
       await commit()
     },
     async upsertHabit(h) {
+      await ready()
       habits = upsert(habits, h, (x) => x.id === h.id)
       enqueue('habits', h)
       await commit()
     },
     async toggleCheck(habit_id, date) {
+      await ready()
       const cur = checks.find((c) => c.habit_id === habit_id && c.date === date)
       const now = Date.now()
       const next: HabitCheck = cur
@@ -122,11 +147,13 @@ export function createStore(): Store {
     },
     takeOutbox: () => outbox.slice(),
     async ackOutbox(ids) {
+      await ready()
       const set_ = new Set(ids)
       outbox = outbox.filter((c) => !set_.has(c.id))
       await persist()
     },
     async applyRemote(changes) {
+      await ready()
       let changed = false
       for (const ch of changes) {
         const key = rowKey(ch.table, ch.row)
