@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Telas do organizador</title>
+<meta name="claude:search" content="Esboços das telas de dia, semana e mês de um organizador pessoal calmo, em modo claro e escuro, com compromissos, tarefas, hábitos e caixa de entrada. Número do dia grande e fino, acento verde-sálvia e um botão para alternar o tema.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@200;300;400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--pg:light-dark(#eef0ee,#141619);--pgink:light-dark(#23262b,#e6e7e3);--pgmute:light-dark(#6b7078,#959ba3)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--pg);color:var(--pgink);font:16px/1.55 Lexend,system-ui,sans-serif;overflow-x:clip}
+main{max-width:1240px;margin:auto;padding:28px 16px 56px}
+h1{font-size:clamp(28px,4vw,40px);font-weight:500;line-height:1.1;margin:0 0 6px}
+h2{font-size:21px;font-weight:500;margin:40px 0 4px}.cap{color:var(--pgmute);margin:0 0 14px;max-width:70ch;font-size:15px}
+.bar0{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
+button{font:inherit;font-size:15px;padding:10px 18px;min-height:44px;border-radius:99px;border:1px solid var(--pgmute);background:transparent;color:var(--pgink);cursor:pointer}
+button:focus-visible{outline:3px solid #6f9e86;outline-offset:2px}
+/* app tokens */
+.scr{--bg:#fff;--ink:#23262b;--mute:#8a8f98;--line:#ececec;--soft:#f5f6f4;--acc:#6f9e86;--acc2:#e3eee8;
+background:var(--bg);color:var(--ink);border-radius:20px;box-shadow:0 12px 32px #1b1e2214;padding:20px;overflow:hidden;position:relative}
+.scr.dk{--bg:#1b1e22;--ink:#e6e7e3;--mute:#8d949c;--line:#2c3136;--soft:#23272c;--acc:#8cbca2;--acc2:#26332c;box-shadow:0 12px 32px #0006}
+.flip .scr{--bg:#1b1e22;--ink:#e6e7e3;--mute:#8d949c;--line:#2c3136;--soft:#23272c;--acc:#8cbca2;--acc2:#26332c}
+.flip .scr.dk{--bg:#fff;--ink:#23262b;--mute:#8a8f98;--line:#ececec;--soft:#f5f6f4;--acc:#6f9e86;--acc2:#e3eee8}
+.scr *{transition:background-color .25s,color .25s,border-color .25s}
+@media(prefers-reduced-motion:reduce){.scr *{transition:none}}
+.tabs{display:inline-flex;gap:2px;background:var(--soft);padding:3px;border-radius:99px}
+.tabs span{padding:5px 13px;border-radius:99px;font-size:13px;color:var(--mute)}.tabs .on{background:var(--bg);color:var(--ink);box-shadow:0 1px 3px #0002}
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.top h3{font-size:22px;font-weight:400;margin:0;flex:1}.arr{color:var(--mute);font-size:20px;padding:0 4px}
+.date{display:flex;align-items:flex-end;gap:12px;margin:14px 0 6px}
+.date .num{font-size:88px;font-weight:200;line-height:.82;letter-spacing:-.04em}
+.date .wk{font-size:17px;padding-bottom:6px}.date .wk small{display:block;color:var(--mute);font-size:13px}
+.lbl{font-size:13px;color:var(--mute);margin:16px 0 2px}
+.it{font-size:14px;padding:9px 2px;border-bottom:1px solid var(--line);display:flex;gap:10px;align-items:center}
+.it b{font-weight:500;color:var(--mute);min-width:40px;font-variant-numeric:tabular-nums}
+.ck{width:18px;height:18px;border:1.5px solid var(--mute);border-radius:50%;flex:none}
+.done{color:var(--mute);text-decoration:line-through}.done .ck{background:var(--acc);border-color:var(--acc)}
+.dot{width:16px;height:16px;border-radius:50%;border:1.5px solid var(--mute);display:inline-block;flex:none}.dot.f{background:var(--acc);border-color:var(--acc)}
+.dots{display:flex;gap:5px;margin-left:auto}
+.inb{background:var(--soft);border-radius:14px;padding:6px 12px;margin-top:16px}
+.inb .lbl{margin-top:6px}.inb .it{border:0}
+.fab{position:absolute;right:18px;bottom:18px;width:52px;height:52px;border-radius:50%;background:var(--ink);color:var(--bg);font-size:26px;font-weight:300;display:grid;place-items:center}
+.hj{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--acc);margin-left:5px;vertical-align:middle}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:12px}
+.col{min-height:230px}.col .d{font-size:13px;color:var(--mute);padding-bottom:6px;border-bottom:1px solid var(--line)}
+.col .d strong{display:block;font-size:26px;font-weight:200;color:var(--ink);line-height:1.1}
+.col.today .d{border-color:var(--acc)}
+.col .it{font-size:13px;padding:7px 0;gap:7px}.col .it b{min-width:0}
+.drag{background:var(--bg);box-shadow:0 8px 20px #0003;border-radius:10px;border:0!important;padding:7px 8px!important;transform:rotate(-2deg)}
+.drop{border:1.5px dashed var(--acc);background:var(--acc2);border-radius:10px;height:34px;margin-top:6px}
+.month{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.month>div{background:var(--bg);min-height:84px;padding:6px;font-size:11px}
+.month .hd{min-height:0;text-align:center;color:var(--mute);font-size:12px;padding:6px}
+.month .n{font-size:15px;font-weight:300}.month .o{color:var(--mute);opacity:.5}
+.month .t .n{color:var(--bg);background:var(--acc);border-radius:99px;padding:0 7px}
+.month .e{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink)}.month .m{color:var(--mute)}
+.month .pg{height:3px;background:var(--line);border-radius:2px;margin-top:4px}.month .pg i{display:block;height:100%;background:var(--acc);border-radius:2px}
+.phones{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:22px}
+.ph{padding-bottom:84px;max-width:340px;width:100%;border-radius:32px;min-height:640px}
+@media(max-width:760px){.week{grid-template-columns:1fr}.col{min-height:0}.date .num{font-size:72px}}
+</style></head><body><main>
+<h1>Organizador em modo claro e escuro</h1>
+<p class="cap">Esta é a versão refinada do estilo calmo. O número do dia aparece grande, como numa folha de calendário, e o resto fica em segundo plano. O tema escuro acompanha o celular ou o computador, e também dá para trocar à mão. Use o botão para inverter todas as telas. O conteúdo é de exemplo.</p>
+<div class="bar0"><button id="flip" type="button" aria-pressed="false">Inverter claro e escuro</button></div>
+
+<h2>Dia no celular</h2>
+<p class="cap">O mesmo dia nos dois temas. A caixa de entrada guarda as tarefas sem data. É só arrastar uma tarefa dali para o dia em que você quer fazer.</p>
+<div class="phones" id="phones"></div>
+
+<h2>Semana no computador</h2>
+<p class="cap">"Comprar presente" está sendo arrastada para sábado. O tracejado mostra onde ela vai cair.</p>
+<div class="scr" id="week"></div>
+
+<h2>Mês</h2>
+<p class="cap">Mostra até três itens por dia e um "+N" para o resto. A linha fininha embaixo de cada dia mostra quantos hábitos você cumpriu.</p>
+<div class="scr dk" id="month"></div>
+</main>
+<script>{
+const dayHTML=`<div class="tabs"><span class="on">Dia</span><span>Semana</span><span>Mês</span></div>
+<div class="date"><span class="num">11</span><span class="wk">Sexta<small>dezembro 2026</small></span><span style="flex:1"></span><span class="arr">‹ ›</span></div>
+<div class="lbl">Compromissos</div><div class="it"><b>09:00</b>Dentista</div><div class="it"><b>14:30</b>Reunião com a equipe</div>
+<div class="lbl">Tarefas</div><div class="it"><span class="ck"></span>Pagar a conta de luz</div><div class="it done"><span class="ck"></span>Responder e-mail</div>
+<div class="lbl">Hábitos</div><div class="it"><span class="dot f"></span>Beber água</div><div class="it"><span class="dot"></span>Ler 10 minutos</div>
+<div class="inb"><div class="lbl">Sem data</div><div class="it"><span class="ck"></span>Trocar a lâmpada</div><div class="it"><span class="ck"></span>Marcar médico</div></div>
+<div class="fab" aria-label="Novo item">+</div>`;
+document.getElementById('phones').innerHTML=`<div class="scr ph">${dayHTML}</div><div class="scr ph dk">${dayHTML}</div>`;
+const W=[['Dom',6,[]],['Seg',7,['<b>08:00</b>Academia','<span class="ck"></span>Mercado']],['Ter',8,['!<span class="ck"></span>Ligar para a mãe']],['Qua',9,['<b>08:00</b>Academia']],['Qui',10,['<b>19:00</b>Aula de inglês']],['Sex',11,['<b>09:00</b>Dentista','<b>14:30</b>Reunião','<span class="ck"></span>Pagar a luz','*<span class="ck"></span>Comprar presente']],['Sáb',12,['#']]];
+const it=x=>x=='#'?'<div class="drop"></div>':x[0]=='!'?`<div class="it done">${x.slice(1)}</div>`:x[0]=='*'?`<div class="it drag">${x.slice(1)}</div>`:`<div class="it">${x}</div>`;
+const H=[['Beber água',[1,1,1,0,1,0,0]],['Ler 10 minutos',[0,1,0,1,0,0,0]]];
+document.getElementById('week').innerHTML=`<div class="top"><h3>6 a 12 de dezembro</h3><span class="arr">‹ ›</span><div class="tabs"><span>Dia</span><span class="on">Semana</span><span>Mês</span></div></div>
+<div class="week">${W.map(([d,n,xs])=>`<div class="col${n==11?' today':''}"><div class="d">${d}${n==11?'<span class="hj"></span>':''}<strong>${n}</strong></div>${xs.map(it).join('')}</div>`).join('')}</div>
+<div class="lbl">Hábitos da semana</div>${H.map(([h,v])=>`<div class="it">${h}<span class="dots">${v.map(f=>`<span class="dot${f?' f':''}"></span>`).join('')}</span></div>`).join('')}`;
+const ev={1:['Pagar aluguel'],7:['08:00 Academia','Mercado'],9:['08:00 Academia'],11:['09:00 Dentista','14:30 Reunião','Pagar a luz','Comprar presente','Responder e-mail'],15:['19:00 Aula de inglês'],18:['Aniversário da Ana'],24:['Ceia de Natal'],31:['Réveillon']};
+const pr=[100,66,33,100,0,66,100,33,66,100,50];
+let m=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'].map(d=>`<div class="hd">${d}</div>`).join('')+[29,30].map(n=>`<div class="o"><span class="n">${n}</span></div>`).join('');
+for(let d=1;d<=31;d++){const e=ev[d]||[];m+=`<div class="${d==11?'t':''}"><span class="n">${d}</span>${e.slice(0,3).map(x=>`<div class="e">${x}</div>`).join('')}${e.length>3?`<div class="m">+${e.length-3}</div>`:''}${d<=11?`<div class="pg"><i style="width:${pr[d-1]}%"></i></div>`:''}</div>`}
+m+=[1,2].map(n=>`<div class="o"><span class="n">${n}</span></div>`).join('');
+document.getElementById('month').innerHTML=`<div class="top"><h3>Dezembro 2026</h3><span class="arr">‹ ›</span><div class="tabs"><span>Dia</span><span>Semana</span><span class="on">Mês</span></div></div><div class="month">${m}</div>`;
+const b=document.getElementById('flip');b.addEventListener('click',()=>{const on=document.body.classList.toggle('flip');b.setAttribute('aria-pressed',on)});
+}</script></body></html>

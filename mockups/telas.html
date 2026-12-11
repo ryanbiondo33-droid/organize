@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Telas do organizador</title>
+<meta name="claude:search" content="Esboços das telas de semana, mês e celular de um organizador pessoal no estilo calmo e limpo, com compromissos, tarefas, hábitos e caixa de entrada. Fundo branco, pouca cor e um acento verde-sálvia.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f1ec,#17171a);--ink:light-dark(#1c1c1f,#ecebe8);--mute:light-dark(#6d6a66,#a09d98)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+main{max-width:1240px;margin:auto;padding:28px 16px 48px}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.1;margin:0 0 6px}
+h2{font-size:22px;margin:36px 0 4px}.sub,.cap{color:var(--mute);margin:0 0 14px}
+.scr{background:#fff;color:#222;border-radius:18px;box-shadow:0 10px 30px #0002;padding:16px;overflow:hidden}
+.top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.top h3{font-size:24px;margin:0;flex:1}.arr{color:#999;font-size:20px}
+.tabs{display:flex;gap:4px}.tabs span{padding:5px 12px;border-radius:99px;font-size:13px;font-weight:700;color:#888}.tabs .on{background:#222;color:#fff}
+.lbl{font-size:12px;font-weight:800;color:#999;margin:10px 0 4px}
+.it{font-size:13px;padding:6px 2px;border-bottom:1px solid #eee;display:flex;gap:6px;align-items:center}
+.it b{font-weight:800}.ck{width:14px;height:14px;border:2px solid #bbb;border-radius:4px;flex:none}
+.done{color:#aaa;text-decoration:line-through}.done .ck{background:#7aa88f;border-color:#7aa88f}
+.dot{width:14px;height:14px;border-radius:50%;border:2px solid #ccc;display:inline-block}.dot.f{background:#7aa88f;border-color:#7aa88f}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px}
+.col{min-height:220px}.col .d{font-size:13px;font-weight:800;padding-bottom:6px;border-bottom:2px solid #222}.col .d.hj{color:#7aa88f;border-color:#7aa88f}
+.drag{background:#fff;box-shadow:0 6px 16px #0003;border-radius:8px;border:0;transform:rotate(-2deg)}
+.drop{border:2px dashed #7aa88f;border-radius:8px;height:30px;margin-top:4px}
+.month{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:1px solid #eee;border-left:1px solid #eee}
+.month div{border-right:1px solid #eee;border-bottom:1px solid #eee;min-height:78px;padding:4px;font-size:11px}
+.month .n{font-weight:800;font-size:12px}.month .o{color:#ccc}.month .hj .n{color:#fff;background:#7aa88f;border-radius:99px;padding:0 6px}
+.month .e{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.month .m{color:#999}
+.month .bar{height:4px;background:#eee;border-radius:2px;margin-top:3px}.month .bar i{display:block;height:100%;background:#7aa88f;border-radius:2px}
+.hd{font-size:11px;font-weight:800;color:#999;text-align:center}
+.phones{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px}
+.ph{max-width:330px;border-radius:30px;min-height:560px;position:relative}
+.inb{background:#f6f6f4;border-radius:12px;padding:8px 10px;margin-top:8px}
+.fab{position:absolute;right:18px;bottom:18px;width:52px;height:52px;border-radius:50%;background:#222;color:#fff;font-size:28px;display:grid;place-items:center}
+.wd{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800;margin-top:10px;padding-bottom:4px;border-bottom:1px solid #222}
+.wd.hj{color:#7aa88f;border-color:#7aa88f}
+@media(max-width:700px){.week{grid-template-columns:1fr}.col{min-height:0}}
+</style></head><body><main>
+<h1>As outras telas, no mesmo estilo calmo</h1>
+<p class="sub">Esboços para você aprovar antes de eu começar a construir. Conteúdo de exemplo.</p>
+
+<h2>Semana no computador</h2>
+<p class="cap">Sete colunas. A tarefa "Comprar presente" está sendo arrastada de sexta para sábado, e o tracejado verde mostra onde ela vai cair.</p>
+<div class="scr">
+<div class="top"><span class="arr">‹</span><h3>6 a 12 de dezembro</h3><span class="arr">›</span><div class="tabs"><span>Dia</span><span class="on">Semana</span><span>Mês</span></div></div>
+<div class="week">
+<div class="col"><div class="d">Dom 6</div></div>
+<div class="col"><div class="d">Seg 7</div><div class="it"><b>08:00</b>Academia</div><div class="it"><span class="ck"></span>Mercado</div></div>
+<div class="col"><div class="d">Ter 8</div><div class="it done"><span class="ck"></span>Ligar para a mãe</div></div>
+<div class="col"><div class="d">Qua 9</div><div class="it"><b>08:00</b>Academia</div></div>
+<div class="col"><div class="d">Qui 10</div><div class="it"><b>19:00</b>Aula de inglês</div></div>
+<div class="col"><div class="d hj">Sex 11 · hoje</div><div class="it"><b>09:00</b>Dentista</div><div class="it"><b>14:30</b>Reunião</div><div class="it"><span class="ck"></span>Pagar a luz</div><div class="it drag"><span class="ck"></span>Comprar presente</div></div>
+<div class="col"><div class="d">Sáb 12</div><div class="drop"></div></div>
+</div>
+<div class="lbl">Hábitos da semana</div>
+<div class="it" style="border:0">Beber água&nbsp; <span class="dot f"></span><span class="dot f"></span><span class="dot f"></span><span class="dot"></span><span class="dot f"></span><span class="dot"></span><span class="dot"></span></div>
+<div class="it" style="border:0">Ler 10 min&nbsp; <span class="dot"></span><span class="dot f"></span><span class="dot"></span><span class="dot f"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+</div>
+
+<h2>Mês</h2>
+<p class="cap">Mostra até três itens por dia e um "+N" para o resto. A linha verde embaixo de cada dia mostra quantos hábitos foram cumpridos. Tocar num dia abre esse dia.</p>
+<div class="scr">
+<div class="top"><span class="arr">‹</span><h3>Dezembro 2026</h3><span class="arr">›</span><div class="tabs"><span>Dia</span><span>Semana</span><span class="on">Mês</span></div></div>
+<div class="month" id="m"></div>
+</div>
+
+<h2>Celular</h2>
+<p class="cap">À esquerda, o dia com a caixa de entrada, onde ficam as tarefas sem data e de onde você as arrasta para o dia. À direita, a semana vira uma lista, um dia embaixo do outro. O botão + cria um item.</p>
+<div class="phones">
+<div class="scr ph">
+<div class="tabs"><span class="on">Dia</span><span>Semana</span><span>Mês</span></div>
+<div class="top" style="margin-top:10px"><span class="arr">‹</span><h3>Sexta, 11</h3><span class="arr">›</span></div>
+<div class="lbl">Compromissos</div><div class="it"><b>09:00</b>Dentista</div><div class="it"><b>14:30</b>Reunião com a equipe</div>
+<div class="lbl">Tarefas</div><div class="it"><span class="ck"></span>Pagar a conta de luz</div><div class="it done"><span class="ck"></span>Responder e-mail</div>
+<div class="lbl">Hábitos</div><div class="it"><span class="dot f"></span>Beber água</div><div class="it"><span class="dot"></span>Ler 10 min</div>
+<div class="inb"><div class="lbl" style="margin-top:0">Caixa de entrada · sem data</div><div class="it" style="border:0"><span class="ck"></span>Trocar lâmpada</div><div class="it" style="border:0"><span class="ck"></span>Marcar médico</div></div>
+<div class="fab">+</div>
+</div>
+<div class="scr ph">
+<div class="tabs"><span>Dia</span><span class="on">Semana</span><span>Mês</span></div>
+<div class="top" style="margin-top:10px"><span class="arr">‹</span><h3>6 a 12 dez</h3><span class="arr">›</span></div>
+<div class="wd">Seg 7</div><div class="it"><b>08:00</b>Academia</div><div class="it"><span class="ck"></span>Mercado</div>
+<div class="wd">Ter 8</div><div class="it done"><span class="ck"></span>Ligar para a mãe</div>
+<div class="wd">Qua 9</div><div class="it"><b>08:00</b>Academia</div>
+<div class="wd">Qui 10</div><div class="it"><b>19:00</b>Aula de inglês</div>
+<div class="wd hj">Sex 11 · hoje</div><div class="it"><b>09:00</b>Dentista</div><div class="it"><span class="ck"></span>Pagar a luz</div>
+<div class="wd">Sáb 12</div>
+<div class="fab">+</div>
+</div>
+</div>
+</main>
+<script>{
+const ev={1:['Pagar aluguel'],7:['08:00 Academia','Mercado'],9:['08:00 Academia'],11:['09:00 Dentista','14:30 Reunião','Pagar a luz','Comprar presente','Responder e-mail'],15:['19:00 Aula de inglês'],18:['Aniversário Ana'],24:['Ceia de Natal'],31:['Réveillon']};
+let h=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'].map(d=>'<div class="hd" style="min-height:0;border:0">'+d+'</div>').join('');
+const o=[29,30];
+h+=o.map(n=>'<div class="o"><span class="n">'+n+'</span></div>').join('');
+for(let d=1;d<=31;d++){const e=ev[d]||[];const p=d<=11?[100,66,33,100,0,66,100,33,66,100,66][d-1]:0;
+h+='<div class="'+(d==11?'hj':'')+'"><span class="n">'+d+'</span>'+e.slice(0,3).map(x=>'<div class="e">'+x+'</div>').join('')+(e.length>3?'<div class="m">+'+(e.length-3)+'</div>':'')+(d<=11?'<div class="bar"><i style="width:'+p+'%"></i></div>':'')+'</div>'}
+h+=[1,2].map(n=>'<div class="o"><span class="n">'+n+'</span></div>').join('');
+document.getElementById('m').innerHTML=h}
+</script></body></html>

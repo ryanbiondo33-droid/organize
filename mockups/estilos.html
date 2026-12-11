@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Modelos do organizador</title>
+<meta name="claude:search" content="Três modelos de tela para um organizador diário, semanal e mensal com tarefas, compromissos e hábitos. Cada modelo mostra o mesmo dia com um estilo visual diferente: calmo e minimalista, cartões coloridos e caderno de papel.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800&family=Caveat:wght@600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f1ec,#17171a);--ink:light-dark(#1c1c1f,#ecebe8);--mute:light-dark(#6d6a66,#a09d98)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+main{max-width:1240px;margin:auto;padding:28px 16px 48px}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.1;margin:0 0 6px}
+.sub{color:var(--mute);margin:0 0 24px;max-width:64ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px}
+.opt{display:flex;flex-direction:column;gap:10px}
+.opt h2{font-size:20px;margin:0}.opt p{margin:0;color:var(--mute);font-size:15px}
+.phone{border-radius:28px;overflow:hidden;min-height:520px;box-shadow:0 10px 30px #0002;display:flex;flex-direction:column}
+.tabs{display:flex;gap:6px;padding:12px 14px 4px}.tabs span{padding:6px 12px;border-radius:99px;font-size:13px;font-weight:700}
+.sec{padding:8px 14px}.lbl{font-size:13px;font-weight:800;margin:8px 0 6px}
+.it{display:flex;align-items:center;gap:10px;padding:10px 12px;margin-bottom:8px;font-size:14px;cursor:grab}
+.it b{font-weight:800;min-width:42px}.ck{width:18px;height:18px;border-radius:6px;flex:none}
+.dots{display:flex;gap:6px}.dots i{width:22px;height:22px;border-radius:50%;display:block}
+/* A calmo */
+.a{background:#fff;color:#222}.a .tabs span{color:#888}.a .tabs .on{background:#222;color:#fff}
+.a .lbl{color:#999}.a .it{border-bottom:1px solid #eee}.a .ck{border:2px solid #bbb}
+.a .dots i{border:2px solid #ccc}.a .dots .f{background:#7aa88f;border-color:#7aa88f}
+.a h3{font-size:26px;margin:10px 14px 0}
+/* B cartões */
+.b{background:#1f2433;color:#fff}.b .tabs span{background:#2c3347;color:#aab}.b .tabs .on{background:#ffcc4d;color:#1f2433}
+.b h3{font-size:26px;margin:10px 14px 0}.b .lbl{color:#9aa3bd}
+.b .it{border-radius:14px;color:#1f2433;font-weight:600}.b .t1{background:#ffcc4d}.b .t2{background:#8fd3ff}.b .t3{background:#ff9fb2}.b .t4{background:#b7f0a8}
+.b .ck{background:#fff8}.b .dots i{background:#2c3347}.b .dots .f{background:#b7f0a8}
+/* C papel */
+.c{background:#fffdf5 repeating-linear-gradient(#fffdf5 0 31px,#d9e6f2 31px 32px);color:#2a3a55}
+.c h3{font-family:Caveat,cursive;font-size:38px;margin:6px 14px 0;color:#c0392b}
+.c .tabs span{font-family:Caveat,cursive;font-size:20px;color:#7a8aa5}.c .tabs .on{color:#2a3a55;text-decoration:underline wavy #c0392b}
+.c .lbl{font-family:Caveat,cursive;font-size:22px;color:#c0392b;font-weight:600}
+.c .it{padding:5px 4px;margin:0;font-family:Caveat,cursive;font-size:22px}.c .ck{border:2px solid #2a3a55;border-radius:3px;width:16px;height:16px}
+.c .post{background:#fff3a6;transform:rotate(-2deg);box-shadow:0 3px 8px #0002;padding:8px 10px;margin:8px 4px}
+.c .dots i{border:2px solid #2a3a55}.c .dots .f{background:#2a3a55}
+.foot{margin-top:28px;color:var(--mute);font-size:14px}
+</style></head><body><main>
+<h1>Qual destes te deixa mais à vontade?</h1>
+<p class="sub">O mesmo dia mostrado em três estilos. Repare no clima de cada um, não nos detalhes. Pode misturar ("o B, mas mais calmo").</p>
+<div class="grid">
+
+<div class="opt"><div class="phone a">
+<div class="tabs"><span class="on">Dia</span><span>Semana</span><span>Mês</span></div>
+<h3>Quinta, 11</h3>
+<div class="sec"><div class="lbl">Compromissos</div>
+<div class="it"><b>09:00</b>Dentista</div><div class="it"><b>14:30</b>Reunião com a equipe</div>
+<div class="lbl">Tarefas</div>
+<div class="it"><span class="ck"></span>Pagar a conta de luz</div><div class="it"><span class="ck"></span>Comprar presente</div>
+<div class="lbl">Hábitos</div>
+<div class="dots"><i class="f"></i><i class="f"></i><i></i><i class="f"></i><i></i><i></i><i></i></div></div>
+</div><h2>A · Calmo e limpo</h2><p>Muito espaço em branco, quase sem cor. Só aparece o essencial.</p></div>
+
+<div class="opt"><div class="phone b">
+<div class="tabs"><span class="on">Dia</span><span>Semana</span><span>Mês</span></div>
+<h3>Quinta, 11</h3>
+<div class="sec"><div class="lbl">Compromissos</div>
+<div class="it t2"><b>09:00</b>Dentista</div><div class="it t3"><b>14:30</b>Reunião com a equipe</div>
+<div class="lbl">Tarefas</div>
+<div class="it t1"><span class="ck"></span>Pagar a conta de luz</div><div class="it t1"><span class="ck"></span>Comprar presente</div>
+<div class="lbl">Hábitos</div>
+<div class="dots"><i class="f"></i><i class="f"></i><i></i><i class="f"></i><i></i><i></i><i></i></div></div>
+</div><h2>B · Cartões coloridos</h2><p>Cada item é um bloco que dá vontade de pegar e arrastar. A cor separa os tipos.</p></div>
+
+<div class="opt"><div class="phone c">
+<div class="tabs"><span class="on">Dia</span><span>Semana</span><span>Mês</span></div>
+<h3>Quinta, 11</h3>
+<div class="sec"><div class="lbl">Compromissos</div>
+<div class="it">09:00 · Dentista</div><div class="it">14:30 · Reunião com a equipe</div>
+<div class="lbl">Tarefas</div>
+<div class="it"><span class="ck"></span>Pagar a conta de luz</div>
+<div class="post it"><span class="ck"></span>Comprar presente</div>
+<div class="lbl">Hábitos</div>
+<div class="dots"><i class="f"></i><i class="f"></i><i></i><i class="f"></i><i></i><i></i><i></i></div></div>
+</div><h2>C · Caderno de papel</h2><p>Parece uma agenda escrita à mão, com post-its que você move pela página.</p></div>
+
+</div>
+<p class="foot">Conteúdo de exemplo. São só esboços de estilo; nada aqui funciona ainda.</p>
+</main></body></html>
