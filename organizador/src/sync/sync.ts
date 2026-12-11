@@ -6,6 +6,8 @@ const TABLES: Table[] = ['items', 'habits', 'habit_checks']
 const CONFLICT: Record<Table, string> = { items: 'id', habits: 'id', habit_checks: 'habit_id,date' }
 const KEY = 'org:lastPulled'
 const INTERVAL_MS = 30_000
+const PAGE = 500
+const OVERLAP = 50
 
 type Pulled = Record<Table, number>
 
@@ -49,18 +51,30 @@ export function startSync(store: Store, client: SupabaseClient): () => void {
   async function pull() {
     const last = readPulled()
     for (const table of TABLES) {
-      const { data, error } = await client.from(table).select('*').gt('updated_at', last[table])
-      if (error) throw error
-      const rows = (data ?? []) as Record<string, unknown>[]
-      if (rows.length === 0) continue
-      const changes: Change[] = rows.map((r) => {
-        const { user_id: _u, ...row } = r
-        void _u
-        return { id: crypto.randomUUID(), table, row, updated_at: Number(row.updated_at) }
-      })
-      await store.applyRemote(changes)
-      last[table] = Math.max(last[table], ...changes.map((c) => c.updated_at))
-      writePulled(last)
+      // Reler uma janela de sobreposição cobre commits fora de ordem; o LWW do applyRemote torna isso inofensivo.
+      let from = Math.max(0, last[table] - OVERLAP)
+      for (;;) {
+        const { data, error } = await client
+          .from(table)
+          .select('*')
+          .gt('synced_at', from)
+          .order('synced_at', { ascending: true })
+          .limit(PAGE)
+        if (error) throw error
+        const rows = (data ?? []) as Record<string, unknown>[]
+        if (rows.length === 0) break
+        const changes: Change[] = rows.map((r) => {
+          const { user_id: _u, synced_at: _s, ...row } = r
+          void _u
+          void _s
+          return { id: crypto.randomUUID(), table, row, updated_at: Number(row.updated_at) }
+        })
+        await store.applyRemote(changes)
+        from = Number(rows[rows.length - 1].synced_at)
+        last[table] = Math.max(last[table], from)
+        writePulled(last)
+        if (rows.length < PAGE) break
+      }
     }
   }
 

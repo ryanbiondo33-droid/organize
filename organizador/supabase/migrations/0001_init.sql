@@ -1,5 +1,9 @@
--- Organizador: esquema inicial. updated_at é epoch em ms (bigint) para o
--- "último a escrever vence" comparar os mesmos números no cliente e no servidor.
+-- Organizador: esquema inicial.
+-- updated_at: epoch em ms vindo do cliente; serve só para o "último a escrever vence".
+-- synced_at: número de uma sequência global atribuído pelo servidor quando a linha é
+-- de fato gravada; é o cursor de pull (não depende de relógios dos aparelhos).
+
+create sequence public.sync_seq;
 
 create table public.items (
   id uuid primary key,
@@ -11,7 +15,8 @@ create table public.items (
   position double precision not null default 0,
   done boolean not null default false,
   deleted boolean not null default false,
-  updated_at bigint not null
+  updated_at bigint not null,
+  synced_at bigint not null default 0
 );
 
 create table public.habits (
@@ -20,7 +25,8 @@ create table public.habits (
   name text not null,
   position double precision not null default 0,
   deleted boolean not null default false,
-  updated_at bigint not null
+  updated_at bigint not null,
+  synced_at bigint not null default 0
 );
 
 create table public.habit_checks (
@@ -29,40 +35,43 @@ create table public.habit_checks (
   user_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
   deleted boolean not null default false,
   updated_at bigint not null,
+  synced_at bigint not null default 0,
   primary key (habit_id, date)
 );
 
-create index items_user_updated on public.items (user_id, updated_at);
-create index habits_user_updated on public.habits (user_id, updated_at);
-create index habit_checks_user_updated on public.habit_checks (user_id, updated_at);
+create index items_user_synced on public.items (user_id, synced_at);
+create index habits_user_synced on public.habits (user_id, synced_at);
+create index habit_checks_user_synced on public.habit_checks (user_id, synced_at);
 
 alter table public.items enable row level security;
 alter table public.habits enable row level security;
 alter table public.habit_checks enable row level security;
 
 create policy items_own on public.items
-  for all using (user_id = auth.uid()) with check (user_id = auth.uid());
+  for all to authenticated using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
 create policy habits_own on public.habits
-  for all using (user_id = auth.uid()) with check (user_id = auth.uid());
+  for all to authenticated using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
 create policy habit_checks_own on public.habit_checks
-  for all using (user_id = auth.uid()) with check (user_id = auth.uid());
+  for all to authenticated using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
 
--- Último a escrever vence: um upsert com updated_at mais antigo não sobrescreve.
-create or replace function public.keep_newer() returns trigger
+-- Último a escrever vence: update com updated_at mais antigo é descartado (retorna OLD,
+-- sem novo synced_at). Caso contrário a linha recebe um novo synced_at.
+create or replace function public.stamp_row() returns trigger
 language plpgsql as $$
 begin
-  if new.updated_at < old.updated_at then
+  if tg_op = 'UPDATE' and new.updated_at < old.updated_at then
     return old;
   end if;
+  new.synced_at := nextval('public.sync_seq');
   return new;
 end;
 $$;
 
-create trigger items_keep_newer before update on public.items
-  for each row execute function public.keep_newer();
-create trigger habits_keep_newer before update on public.habits
-  for each row execute function public.keep_newer();
-create trigger habit_checks_keep_newer before update on public.habit_checks
-  for each row execute function public.keep_newer();
+create trigger items_stamp before insert or update on public.items
+  for each row execute function public.stamp_row();
+create trigger habits_stamp before insert or update on public.habits
+  for each row execute function public.stamp_row();
+create trigger habit_checks_stamp before insert or update on public.habit_checks
+  for each row execute function public.stamp_row();
 
 alter publication supabase_realtime add table public.items, public.habits, public.habit_checks;

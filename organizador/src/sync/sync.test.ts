@@ -23,9 +23,16 @@ function fakeClient(opts: { failUpsert?: boolean; rows?: Record<string, Row[]> }
           return { error: null }
         },
         select: () => ({
-          gt: async (col: string, val: number) => {
+          gt: (col: string, val: number) => {
             gts.push({ table, col, val })
-            return { data: (state.rows[table] ?? []).filter((r) => (r[col] as number) > val), error: null }
+            const rows = (state.rows[table] ?? [])
+              .filter((r) => (r[col] as number) > val)
+              .sort((a, b) => (a[col] as number) - (b[col] as number))
+            return {
+              order: () => ({
+                limit: async (n: number) => ({ data: rows.slice(0, n), error: null }),
+              }),
+            }
           },
         }),
       }
@@ -90,13 +97,44 @@ describe('startSync', () => {
   it('pull aplica via applyRemote', async () => {
     const store = createStore()
     await store.load()
-    const f = fakeClient({ rows: { items: [{ ...item('r', 5000), user_id: 'u1' }] } })
+    const f = fakeClient({ rows: { items: [{ ...item('r', 5000), user_id: 'u1', synced_at: 7 }] } })
     const stop = startSync(store, f.client)
     await flush()
     stop()
     expect(store.getState().items).toEqual([item('r', 5000)])
-    expect(JSON.parse(localStorage.getItem('org:lastPulled')!).items).toBe(5000)
+    expect(JSON.parse(localStorage.getItem('org:lastPulled')!).items).toBe(7)
     expect(f.gts.find((g) => g.table === 'items')!.val).toBe(0)
+  })
+
+  it('cursor por synced_at: linha com updated_at antigo mas synced_at novo é aplicada', async () => {
+    const store = createStore()
+    await store.load()
+    await store.upsertItem(item('old', 3000))
+    await store.ackOutbox(store.takeOutbox().map((c) => c.id))
+    localStorage.setItem('org:lastPulled', JSON.stringify({ items: 5000 }))
+    const f = fakeClient({ rows: { items: [{ ...item('old', 4000), title: 'novo', synced_at: 5001 }] } })
+    const stop = startSync(store, f.client)
+    await flush()
+    stop()
+    expect(f.gts.find((g) => g.table === 'items')!.val).toBe(4950)
+    const got = store.getState().items.find((i) => i.id === 'old')!
+    expect(got.title).toBe('novo')
+    expect('synced_at' in got).toBe(false)
+    expect(JSON.parse(localStorage.getItem('org:lastPulled')!).items).toBe(5001)
+  })
+
+  it('pagina o pull até uma página curta', async () => {
+    const store = createStore()
+    await store.load()
+    const rows = Array.from({ length: 1200 }, (_, i) => ({ ...item(`p${i}`, 10), synced_at: i + 1 }))
+    const f = fakeClient({ rows: { items: rows } })
+    const stop = startSync(store, f.client)
+    await flush()
+    await flush()
+    stop()
+    expect(store.getState().items).toHaveLength(1200)
+    expect(f.gts.filter((g) => g.table === 'items').map((g) => g.val)).toEqual([0, 500, 1000])
+    expect(JSON.parse(localStorage.getItem('org:lastPulled')!).items).toBe(1200)
   })
 
   it('não roda duas sincronizações ao mesmo tempo', async () => {
@@ -110,7 +148,7 @@ describe('startSync', () => {
     await flush()
     stop()
     // runs are serialized: never overlapping, so each pull starts after previous finished
-    expect(spy.mock.calls.length).toBeLessThanOrEqual(2)
+    expect(spy.mock.calls.length).toBe(2)
   })
 
   it('stop remove canal e listeners', async () => {
