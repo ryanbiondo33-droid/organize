@@ -65,6 +65,7 @@ beforeEach(async () => {
     clear: () => mem.clear(),
   })
   vi.stubGlobal('window', new EventTarget())
+  vi.stubGlobal('document', Object.assign(new EventTarget(), { visibilityState: 'visible' }))
 })
 
 describe('startSync', () => {
@@ -164,5 +165,45 @@ describe('startSync', () => {
     window.dispatchEvent(new Event('online'))
     await flush()
     expect(f.gts.length).toBe(n)
+  })
+
+  it('edição local dispara push após ~1 s (debounce)', async () => {
+    const store = createStore()
+    await store.load()
+    const f = fakeClient()
+    const stop = startSync(store, f.client)
+    await flush()
+    expect(f.upserts).toHaveLength(0)
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+    try {
+      await store.upsertItem(item('edit'))
+      await vi.advanceTimersByTimeAsync(900)
+      expect(f.upserts).toHaveLength(0)
+      await vi.advanceTimersByTimeAsync(200)
+    } finally {
+      vi.useRealTimers()
+    }
+    await flush()
+    expect(f.upserts.map((u) => u.table)).toEqual(['items'])
+    stop()
+  })
+
+  it('visibilitychange para hidden dispara sync e stop remove o listener', async () => {
+    const store = createStore()
+    await store.load()
+    const f = fakeClient()
+    const stop = startSync(store, f.client)
+    await flush()
+    await store.upsertItem(item('v'))
+    const doc = document as unknown as { visibilityState: string }
+    doc.visibilityState = 'hidden'
+    document.dispatchEvent(new Event('visibilitychange'))
+    await flush()
+    expect(f.upserts).toHaveLength(1)
+    stop()
+    await store.upsertItem(item('w'))
+    document.dispatchEvent(new Event('visibilitychange'))
+    await flush()
+    expect(f.upserts).toHaveLength(1)
   })
 })

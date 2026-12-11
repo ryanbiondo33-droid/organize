@@ -111,4 +111,52 @@ describe('store', () => {
     const disk = (await get<Item[]>('org:items')) ?? []
     expect(disk.map((i) => i.id).sort()).toEqual(['new', 'old'])
   })
+
+  it('upsertItem/upsertHabit com relógio atrasado ainda avançam updated_at', async () => {
+    const s = createStore()
+    await s.load()
+    await s.upsertItem(item({ updated_at: 500 }))
+    await s.upsertItem(item({ title: 'y', updated_at: 400 }))
+    expect(s.getState().items[0].updated_at).toBe(501)
+    expect(s.takeOutbox().find((c) => c.table === 'items')!.updated_at).toBe(501)
+    const h = { id: 'h', name: 'n', position: 1, deleted: false, updated_at: 500 }
+    await s.upsertHabit(h)
+    await s.upsertHabit({ ...h, name: 'm', updated_at: 10 })
+    expect(s.getState().habits[0].updated_at).toBe(501)
+  })
+
+  it('load que falhou pode ser repetido', async () => {
+    const spy = vi.spyOn(idb, 'getMany').mockRejectedValueOnce(new Error('idb'))
+    const s = createStore()
+    await expect(s.load()).rejects.toThrow('idb')
+    await s.upsertItem(item())
+    await s.load()
+    expect(s.getState().items).toHaveLength(1)
+    spy.mockRestore()
+  })
+
+  it('toggleCheck e deleteItem persistem após recarga', async () => {
+    const s = createStore()
+    await s.load()
+    await s.upsertItem(item())
+    await s.deleteItem('a')
+    await s.toggleCheck('h', '2026-12-11')
+    const s2 = createStore()
+    await s2.load()
+    expect(s2.getState().items).toHaveLength(0)
+    expect(s2.getState().checks).toHaveLength(1)
+    await s2.toggleCheck('h', '2026-12-11')
+    const s3 = createStore()
+    await s3.load()
+    expect(s3.getState().checks).toHaveLength(0)
+  })
+
+  it('applyRemote persiste após recarga', async () => {
+    const s = createStore()
+    await s.load()
+    await s.applyRemote([{ id: 'r', table: 'items', row: item({ id: 'z', updated_at: 300 }), updated_at: 300 }])
+    const s2 = createStore()
+    await s2.load()
+    expect(s2.getState().items.map((i) => i.id)).toEqual(['z'])
+  })
 })

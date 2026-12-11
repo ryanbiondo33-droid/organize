@@ -71,7 +71,10 @@ export function createStore(): Store {
   }
 
   function ready(): Promise<void> {
-    return (loading ??= doLoad())
+    return (loading ??= doLoad().catch((e) => {
+      loading = null
+      throw e
+    }))
   }
 
   async function doLoad() {
@@ -115,8 +118,10 @@ export function createStore(): Store {
     },
     async upsertItem(i) {
       await ready()
-      items = upsert(items, i, (x) => x.id === i.id)
-      enqueue('items', i)
+      const cur = items.find((x) => x.id === i.id)
+      const next = cur ? { ...i, updated_at: Math.max(i.updated_at, cur.updated_at + 1) } : i
+      items = upsert(items, next, (x) => x.id === i.id)
+      enqueue('items', next)
       await commit()
     },
     async deleteItem(id) {
@@ -130,8 +135,10 @@ export function createStore(): Store {
     },
     async upsertHabit(h) {
       await ready()
-      habits = upsert(habits, h, (x) => x.id === h.id)
-      enqueue('habits', h)
+      const cur = habits.find((x) => x.id === h.id)
+      const next = cur ? { ...h, updated_at: Math.max(h.updated_at, cur.updated_at + 1) } : h
+      habits = upsert(habits, next, (x) => x.id === h.id)
+      enqueue('habits', next)
       await commit()
     },
     async toggleCheck(habit_id, date) {

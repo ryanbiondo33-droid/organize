@@ -6,6 +6,7 @@ const TABLES: Table[] = ['items', 'habits', 'habit_checks']
 const CONFLICT: Record<Table, string> = { items: 'id', habits: 'id', habit_checks: 'habit_id,date' }
 const KEY = 'org:lastPulled'
 const INTERVAL_MS = 30_000
+const DEBOUNCE_MS = 1000
 const PAGE = 500
 const OVERLAP = 50
 
@@ -105,6 +106,17 @@ export function startSync(store: Store, client: SupabaseClient): () => void {
   window.addEventListener('online', trigger)
   window.addEventListener('focus', trigger)
 
+  // Edições locais disparam o push após 1 s de calmaria.
+  let debounce: ReturnType<typeof setTimeout> | undefined
+  const unsubscribe = store.subscribe(() => {
+    clearTimeout(debounce)
+    debounce = setTimeout(trigger, DEBOUNCE_MS)
+  })
+  const onVisibility = () => {
+    if (document.visibilityState === 'hidden') trigger()
+  }
+  document.addEventListener('visibilitychange', onVisibility)
+
   let channel = client.channel('org-sync')
   for (const table of TABLES) {
     channel = channel.on('postgres_changes', { event: '*', schema: 'public', table }, trigger)
@@ -118,6 +130,9 @@ export function startSync(store: Store, client: SupabaseClient): () => void {
     clearInterval(timer)
     window.removeEventListener('online', trigger)
     window.removeEventListener('focus', trigger)
+    document.removeEventListener('visibilitychange', onVisibility)
+    unsubscribe()
+    clearTimeout(debounce)
     void client.removeChannel(channel)
   }
 }

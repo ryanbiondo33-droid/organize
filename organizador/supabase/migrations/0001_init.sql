@@ -54,12 +54,14 @@ create policy habits_own on public.habits
 create policy habit_checks_own on public.habit_checks
   for all to authenticated using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
 
--- Último a escrever vence: update com updated_at mais antigo é descartado (retorna OLD,
--- sem novo synced_at). Caso contrário a linha recebe um novo synced_at.
+-- Último a escrever vence: update com updated_at mais antigo OU igual é descartado (retorna
+-- OLD, sem novo synced_at), igual ao applyRemote do cliente, que só aceita updated_at maior
+-- (estrito). Assim empates mantêm a linha atual nos dois lados. Caso contrário a linha
+-- recebe um novo synced_at.
 create or replace function public.stamp_row() returns trigger
 language plpgsql as $$
 begin
-  if tg_op = 'UPDATE' and new.updated_at < old.updated_at then
+  if tg_op = 'UPDATE' and new.updated_at <= old.updated_at then
     return old;
   end if;
   new.synced_at := nextval('public.sync_seq');
@@ -74,4 +76,15 @@ create trigger habits_stamp before insert or update on public.habits
 create trigger habit_checks_stamp before insert or update on public.habit_checks
   for each row execute function public.stamp_row();
 
-alter publication supabase_realtime add table public.items, public.habits, public.habit_checks;
+do $$
+declare t text;
+begin
+  foreach t in array array['items', 'habits', 'habit_checks'] loop
+    if not exists (
+      select 1 from pg_publication_tables
+      where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = t
+    ) then
+      execute format('alter publication supabase_realtime add table public.%I', t);
+    end if;
+  end loop;
+end $$;
