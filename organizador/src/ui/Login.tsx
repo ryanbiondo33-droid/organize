@@ -13,7 +13,7 @@ export function Login({ client }: { client: SupabaseClient }) {
     try {
       const { error } = await client.auth.signInWithOtp({
         email,
-        options: { emailRedirectTo: location.origin },
+        options: { emailRedirectTo: location.origin + import.meta.env.BASE_URL },
       })
       setStatus(error ? 'error' : 'sent')
     } catch {
