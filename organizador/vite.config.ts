@@ -31,6 +31,9 @@ export default defineConfig({
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
         navigateFallback: `${base}index.html`,
+        // the presentation page at /sobre/ is its own static page: never answered with the app shell nor precached
+        navigateFallbackDenylist: [/\/sobre\//],
+        globIgnores: ['sobre/**'],
         runtimeCaching: [
           {
             urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,

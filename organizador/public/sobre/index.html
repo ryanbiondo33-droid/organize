@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-type="software" data-radius="soft" data-ground="sage" data-buttons="tonal" data-motion>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Organizador: agenda grátis para o celular e o computador</title>
+<meta name="description" content="App grátis para organizar compromissos, tarefas e hábitos em visões de dia, semana e mês, arrastando itens entre os dias, com funcionamento sem internet.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Organizador: agenda do dia, da semana e do mês">
+<meta property="og:description" content="Compromissos, tarefas e hábitos em dia, semana e mês. Grátis, instala no celular e funciona sem internet.">
+<meta property="og:image" content="share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#ffffff">
+<!-- canonical: https://ryanbiondo33-droid.github.io/organize/sobre/ once the client confirms the domain -->
+<meta name="site-kind" content="software">
+<meta name="page-type" content="software">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@400..700&family=Funnel+Sans:wght@400..600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/system.css">
+<link rel="stylesheet" href="assets/ui/cards.css">
+<link rel="stylesheet" href="assets/motion/motion.css">
+<link rel="stylesheet" href="assets/backgrounds/backgrounds.css">
+<link rel="stylesheet" href="assets/layout/layout.css">
+<link rel="stylesheet" href="assets/icons/icon.css">
+<style>
+:root {
+  --p-bg: #ffffff; --p-surface: #f5f6f4; --p-ink: #23262b; --p-muted: #4f545b;
+  --p-accent: #6f9e86; --p-accent-ink: #111111; --p-action: #6f9e86; --p-action-ink: #111111;
+  --p-inv-bg: #23262b; --p-inv-surface: #303338; --p-inv-ink: #ffffff; --p-inv-muted: #a4a5a8;
+  --p-inv-accent: #6f9e86; --p-inv-accent-ink: #111111; --p-inv-action: #6f9e86; --p-inv-action-ink: #111111;
+  --font-display: "Funnel Display", system-ui, sans-serif;
+  --font-text: "Funnel Sans", system-ui, sans-serif;
+  --font-mono: "DM Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --display-weight: 400;
+  --display-tracking: -0.03em;
+  --display-tracking-xl: -0.04em;
+}
+</style>
+<link rel="stylesheet" href="assets/ui/base.css">
+<script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
+<link rel="modulepreload" href="assets/moments/moments.js">
+<link rel="modulepreload" href="assets/moments/lib.js">
+<link rel="modulepreload" href="assets/moments/line-carries-colour/moment.js">
+<!-- page CSS: only what sits inside a visual -->
+<style>
+  /* the app's own look inside every drawn piece: white cards, graphite ink, sage for done */
+  .og { --og-ink: #23262b; --og-mute: #8a8f98; --og-line: #ececec; --og-soft: #f5f6f4; --og-acc: #6f9e86; color: var(--og-ink); font-family: var(--font-text); }
+  .og .ck { width: 1.15em; height: 1.15em; border: 1.5px solid var(--og-mute); border-radius: 50%; flex: none; }
+  .og .done { color: var(--og-mute); text-decoration: line-through; }
+  .og .done .ck { background: var(--og-acc); border-color: var(--og-acc); }
+  .og .dot { width: 1.05em; height: 1.05em; border-radius: 50%; border: 1.5px solid var(--og-mute); flex: none; display: inline-block; }
+  .og .dot.f { background: var(--og-acc); border-color: var(--og-acc); }
+  .og .it { display: flex; align-items: center; gap: .7em; padding: .55em 0; border-bottom: 1px solid var(--og-line); }
+  .og .it b { font-weight: 500; color: var(--og-mute); min-width: 2.9em; font-variant-numeric: tabular-nums; }
+  .og .lbl { color: var(--og-mute); font-size: .86em; margin: .9em 0 .1em; }
+
+  /* the hero window: the app's day, drawn as the app draws it */
+  .hero__window { background: linear-gradient(#d8e6dd, #eef3ef); }
+  .hw { background: #fff; border-radius: 14px; overflow: hidden; font-size: 15px; box-shadow: 0 1px 2px rgb(0 0 0 / .06), 0 30px 60px -30px rgb(0 0 0 / .35); }
+  .hw__bar { display: flex; align-items: center; gap: 12px; padding: 12px 18px; border-bottom: 1px solid #ececec; color: #656a71; font-size: 14px; }
+  .hw__bar .sp { flex: 1; }
+  .hw .tabs { display: inline-flex; gap: 14px; }
+  .hw .tabs span { padding: 2px 0; font-size: 13px; color: #656a71; }
+  .hw .tabs .on { color: #23262b; box-shadow: inset 0 -2px #6f9e86; }
+  .hw__body { display: grid; grid-template-columns: 240px 1fr; min-height: 420px; }
+  .hw__inb { background: #f5f6f4; padding: 16px 18px; } .hw__inb .it { border: 0; }
+  .hw__day { padding: 16px 24px; }
+  .hw__day .date { display: flex; align-items: flex-end; gap: 12px; margin-bottom: 4px; }
+  .hw__day .num { font-size: 36px; font-weight: 200; line-height: .9; letter-spacing: -.04em; }
+  .hw__day .wk small { display: block; font-size: 13px; color: #656a71; }
+  .hw__day .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  @media (max-width: 1023px) { .hw__body { grid-template-columns: 1fr; } .hw__inb { display: none; } }
+  @media (max-width: 639px) { .hw__day .it.done { display: none; } .hw__day .cols { grid-template-columns: 1fr; gap: 0; } .hw__day .num { font-size: 32px; } .hw__bar .sp ~ span { display: none; } }
+
+  /* the app frame: the week list beside the open day, drawn as the app draws it */
+  .app.ui { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); margin-top: var(--s-7); background: #fff; border: 1px solid #e4e6e4; border-radius: 16px; box-shadow: 0 1px 2px rgb(0 0 0 / .05), 0 30px 60px -36px rgb(0 0 0 / .3); font-size: 15px; }
+  .app > .app__pane { position: relative; min-width: 0; min-height: 0; overflow: hidden; padding: 24px 28px; }
+  .app > .app__pane + .app__pane { border-left: 1px solid #ececec; }
+  .app > .app__pane::after { content: ""; position: absolute; inset: auto 0 0 0; height: 64px; background: linear-gradient(transparent, #fff); pointer-events: none; }
+  .app .bar { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+  .app .tabs { display: inline-flex; gap: 14px; }
+  .app .tabs span { padding: 2px 0; font-size: 13px; color: #656a71; }
+  .app .tabs .on { color: #23262b; box-shadow: inset 0 -2px #6f9e86; }
+  .app .wd { display: flex; align-items: baseline; gap: 8px; font-size: 13px; color: #656a71; margin-top: 14px; padding-bottom: 4px; border-bottom: 1px solid #23262b; }
+  .app .wd.hj { color: #4a7a62; border-color: #6f9e86; }
+  .app .wd strong { font-size: 20px; font-weight: 200; color: #23262b; }
+  .app .bigdate { display: flex; align-items: flex-end; gap: 14px; margin: 6px 0 4px; }
+  .app .bigdate .num { font-size: 96px; font-weight: 200; line-height: .82; letter-spacing: -.04em; }
+  .app .bigdate .wk { font-size: 18px; padding-bottom: 6px; } .app .bigdate .wk small { display: block; font-size: 13px; color: #656a71; }
+  .app .inb { background: #f5f6f4; border-radius: 12px; padding: 4px 14px; margin-top: 16px; } .app .inb .it { border: 0; }
+  .app .mh { font-size: 15px; color: #23262b; }
+  .app .mgrid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 1px; background: #ececec; border: 1px solid #ececec; border-radius: 12px; overflow: hidden; font-size: 13px; }
+  .app .mgrid > span { background: #fff; min-height: 58px; padding: 6px; display: grid; align-content: start; gap: 2px; min-width: 0; }
+  .app .mgrid > span.hd { min-height: 0; text-align: center; color: #656a71; }
+  .app .mgrid b { font-weight: 300; font-size: 15px; }
+  .app .mgrid .o { color: #b9bcc1; }
+  .app .mgrid .t b { color: #fff; background: #6f9e86; border-radius: 99px; padding: 0 7px; justify-self: start; }
+  .app .mgrid em { font-style: normal; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .app .mgrid em.m { color: #656a71; }
+  .app .mgrid i { display: block; height: 3px; background: #6f9e86; border-radius: 2px; margin-top: 4px; }
+  @media (max-width: 1023px) { .app.ui { grid-template-columns: minmax(0, 1fr); } .app > .app__pane--list { display: none; } .app > .app__pane + .app__pane { border-left: 0; } }
+  @media (max-width: 639px) { .app > .app__pane { padding: 18px 18px; } .app .mgrid em { display: none; } .app .mgrid > span { min-height: 40px; padding: 4px; } .app .mh { display: none; } }
+
+  /* the drag feature: the week as columns, one task lifted on its way to Saturday */
+  #arrastar .week { position: absolute; inset: 56px -40px auto 56px; display: grid; grid-template-columns: repeat(4, 150px); gap: 14px; background: #fff; border-radius: 14px; padding: 22px; font-size: 14px; box-shadow: 0 1px 2px rgb(0 0 0 / .06), 0 30px 60px -30px rgb(0 0 0 / .35); }
+  #arrastar .col .d { color: #656a71; font-size: 13px; border-bottom: 1px solid #ececec; padding-bottom: 6px; }
+  #arrastar .col .d strong { display: block; font-size: 24px; font-weight: 200; color: #23262b; line-height: 1.1; }
+  #arrastar .col.hj .d { border-color: #6f9e86; }
+  #arrastar .col .it { font-size: 13px; padding: 7px 0; gap: 7px; } #arrastar .col .it b { min-width: 0; }
+  #arrastar .lift { background: #fff; border: 0 !important; border-radius: 10px; padding: 7px 9px !important; box-shadow: 0 10px 24px rgb(0 0 0 / .2); transform: translate(14px, 6px); }
+  #arrastar .drop { border: 1.5px dashed #6f9e86; background: #e3eee8; border-radius: 10px; height: 34px; margin-top: 6px; }
+  @media (max-width: 639px) { #arrastar .week { inset: 32px -120px auto 24px; } }
+
+  /* the device cards: one small app piece on each quiet ground */
+  #aparelhos .panel { --p-h: 320px; }
+  #aparelhos .piece { position: absolute; left: 32px; right: 32px; top: 40px; background: #fff; border-radius: 14px; padding: 18px 20px; font-size: 14px; box-shadow: 0 1px 2px rgb(0 0 0 / .06), 0 24px 48px -28px rgb(0 0 0 / .4); }
+  #aparelhos .piece.dk { background: #1b1e22; --og-ink: #e6e7e3; --og-mute: #8d949c; --og-line: #2c3136; --og-acc: #8cbca2; }
+  #aparelhos .piece .num { font-size: 36px; font-weight: 200; line-height: 1; letter-spacing: -.04em; }
+  #aparelhos .piece .date { display: flex; align-items: flex-end; gap: 10px; margin-bottom: 6px; }
+  #aparelhos .piece .wk small { display: block; font-size: 13px; color: var(--og-mute); }
+  #aparelhos .install { display: grid; grid-template-columns: 56px 1fr; gap: 14px; align-items: center; }
+  #aparelhos .install img { width: 56px; height: 56px; border-radius: 13px; }
+  #aparelhos .install p { margin: 0; } #aparelhos .install small { color: var(--og-mute); }
+  #aparelhos .off { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--og-mute); margin-bottom: 10px; }
+  #aparelhos .off i { width: 8px; height: 8px; border-radius: 50%; background: #c9ccd1; }
+  @media (max-width: 639px) { #aparelhos .panel { --p-h: 150px; } #aparelhos .piece { left: 16px; right: 16px; top: 24px; } }
+</style>
+</head>
+<body>
+<!-- type: software (an app people use to plan their own day)
+     deal: hero centred (triptych dealt first and failed hero-lines with the funnel and outfit pairings; its collage also suits many outputs, not one app), nav nav-mega, close close-type, footer footer-statement, rhythm surface-pairs, buttons tonal, mark ring,
+           palette: the client's own colours (start.mjs brand: white, graphite #23262b, sage #6f9e86), type funnel (mona skipped: its wide technical cut clashes with the app's round Lexend; outfit failed hero-lines at 34 characters), ground sage
+     effect: grain-gradient in the hero window; card grounds grain-gradient in #aparelhos
+     moments: line-carries-colour on #aparelhos (ground-surface after the base ground) -->
+<header class="nav">
+  <div class="wrap nav__bar">
+    <a class="skip-link" href="#top">Pular para o conteúdo</a>
+    <a class="nav__logo" href="#top"><span class="mark" data-mark="ring" aria-hidden="true"></span>Organizador</a>
+    <nav class="nav__links" aria-label="Principal">
+      <div class="nav__item">
+        <a class="nav__link" href="#app">Visões <svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        <div class="nav__menu">
+          <div class="wrap grid">
+            <div class="menu-col span-3">
+              <p class="t-label">Visões</p>
+              <a href="#app">Dia<span>Compromissos, tarefas e hábitos de hoje</span></a>
+              <a href="#arrastar">Semana<span>Sete dias lado a lado</span></a>
+              <a href="#app">Mês<span>Até três itens por dia</span></a>
+            </div>
+            <div class="menu-col span-3">
+              <p class="t-label">No dia a dia</p>
+              <a href="#arrastar">Arrastar<span>Mude um item de dia</span></a>
+              <a href="#aparelhos">Instalar<span>Celular e computador</span></a>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="nav__item"><a class="nav__link" href="#arrastar">Arrastar</a></div>
+      <div class="nav__item"><a class="nav__link" href="#aparelhos">Aparelhos</a></div>
+      <div class="nav__item"><a class="nav__link" href="#faq">Perguntas</a></div>
+    </nav>
+    <div class="nav__actions">
+      <a class="btn btn--primary" href="https://ryanbiondo33-droid.github.io/organize/">Abrir o Organizador</a>
+    </div>
+    <button class="nav__toggle" type="button" aria-expanded="false" aria-label="Menu">
+      <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero hero--centred" data-enter aria-labelledby="hero-h">
+    <div class="wrap"><div class="hero-text">
+      <div class="hero__c">
+        <a class="pill" href="#aparelhos"><span>Funciona sem internet</span><span class="muted">Ver como instalar</span></a>
+        <h1 id="hero-h" aria-label="App de agenda de dia, semana e mês">App de agenda de dia, semana e mês</h1>
+        <p class="hero__lead">Compromissos, tarefas e hábitos numa tela só, no iPhone, no Android e no computador. Grátis e sem cadastro.</p>
+        <div class="btn-row"><a class="btn btn--primary" href="https://ryanbiondo33-droid.github.io/organize/">Abrir o Organizador</a><a class="btn btn--secondary" href="#arrastar">Ver como arrastar</a></div>
+      </div>
+      <div class="hero__window" data-fx="grain-gradient" data-fx-seed="18" data-fx-palette='{"bg":"#cfe0d6","surface":"#e6efe9","ink":"#23262b","muted":"#656a71","accent":"#6f9e86"}' data-fx-params='{"speed":0,"grainMotion":0,"calm":0.25,"calmX":0.5,"calmY":0.3,"tint":0.6,"contrast":0.5}' role="img" aria-label="O Organizador aberto na sexta-feira, 11 de dezembro, com dois compromissos, três tarefas e a caixa de tarefas sem data">
+        <div class="ly-piece hw og" aria-hidden="true">
+          <div class="hw__bar"><span class="tabs"><span class="on">Dia</span><span>Semana</span><span>Mês</span></span><span class="sp"></span><span>‹ ›</span></div>
+          <div class="hw__body">
+            <div class="hw__inb"><div class="lbl" style="margin-top:0">Sem data</div><div class="it"><span class="ck"></span>Trocar a lâmpada</div><div class="it"><span class="ck"></span>Marcar o médico</div><div class="it"><span class="ck"></span>Renovar a CNH</div></div>
+            <div class="hw__day">
+              <div class="date"><span class="num">11</span><span class="wk">Sexta<small>dezembro de 2026</small></span></div>
+              <div class="cols"><div><div class="lbl">Compromissos</div><div class="it"><b>09:00</b>Dentista</div><div class="it"><b>14:30</b>Reunião da equipe</div></div>
+              <div><div class="lbl">Tarefas</div><div class="it"><span class="ck"></span>Pagar a conta de luz</div><div class="it done"><span class="ck"></span>Responder o e-mail</div></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div></div>
+  </section>
+
+  <section class="section" id="app" aria-labelledby="app-h">
+    <div class="wrap">
+      <div class="grid">
+        <h2 id="app-h" class="span-5">O Organizador com a semana e o mês abertos</h2>
+        <p class="span-6 start-7">A semana fica ao lado do mês. No mês, cada dia mostra até três itens e uma linha com os hábitos cumpridos. <a class="link" href="#arrastar">Ver como arrastar</a></p>
+      </div>
+      <div class="ui app fill og" role="img" aria-label="O Organizador aberto: à esquerda a semana de 6 a 12 de dezembro com os itens de cada dia; à direita a sexta-feira, 11, com compromissos, tarefas, hábitos e a caixa sem data">
+        <div class="app__pane app__pane--list">
+          <div class="bar"><span class="tabs"><span>Dia</span><span class="on">Semana</span><span>Mês</span></span></div>
+          <div class="wd">Seg <strong>7</strong></div><div class="it"><b>08:00</b>Academia</div><div class="it"><span class="ck"></span>Mercado</div>
+          <div class="wd">Ter <strong>8</strong></div><div class="it done"><span class="ck"></span>Ligar para a mãe</div>
+          <div class="wd">Qua <strong>9</strong></div><div class="it"><b>08:00</b>Academia</div>
+          <div class="wd">Qui <strong>10</strong></div><div class="it"><b>19:00</b>Aula de inglês</div>
+          <div class="wd hj">Sex <strong>11</strong></div><div class="it"><b>09:00</b>Dentista</div>
+        </div>
+        <div class="app__pane app__pane--open">
+          <div class="bar"><span class="tabs"><span>Dia</span><span>Semana</span><span class="on">Mês</span></span><span style="flex:1"></span><span class="mh">Dezembro de 2026</span></div>
+          <div class="mgrid"><span class="hd">Dom</span><span class="hd">Seg</span><span class="hd">Ter</span><span class="hd">Qua</span><span class="hd">Qui</span><span class="hd">Sex</span><span class="hd">Sáb</span><span class="o">29</span><span class="o">30</span><span class=""><b>1</b><em>Aluguel</em><i style="width:100%"></i></span><span class=""><b>2</b><i style="width:66%"></i></span><span class=""><b>3</b><i style="width:33%"></i></span><span class=""><b>4</b><i style="width:100%"></i></span><span class=""><b>5</b><i style="width:0%"></i></span><span class=""><b>6</b><i style="width:66%"></i></span><span class=""><b>7</b><em>Academia</em><em>Mercado</em><i style="width:100%"></i></span><span class=""><b>8</b><i style="width:33%"></i></span><span class=""><b>9</b><em>Academia</em><i style="width:66%"></i></span><span class=""><b>10</b><em>Inglês</em><i style="width:100%"></i></span><span class="t"><b>11</b><em>Dentista</em><em>Reunião</em><em>Luz</em><em class="m">+2</em><i style="width:50%"></i></span><span class=""><b>12</b><em>Presente</em></span><span class=""><b>13</b></span><span class=""><b>14</b><em>Academia</em></span><span class=""><b>15</b><em>Inglês</em></span><span class=""><b>16</b></span><span class=""><b>17</b></span><span class=""><b>18</b><em>Ana</em></span><span class=""><b>19</b></span><span class=""><b>20</b></span><span class=""><b>21</b></span><span class=""><b>22</b></span><span class=""><b>23</b></span><span class=""><b>24</b><em>Natal</em></span><span class=""><b>25</b></span><span class=""><b>26</b></span><span class=""><b>27</b></span><span class=""><b>28</b></span><span class=""><b>29</b></span><span class=""><b>30</b></span><span class=""><b>31</b><em>Réveillon</em></span><span class="o">1</span><span class="o">2</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="arrastar" aria-labelledby="arrastar-h">
+    <div class="wrap grid">
+      <div class="span-5 stack-5">
+        <h2 id="arrastar-h">Tarefas mudam de dia com um arraste</h2>
+        <p class="t-lead">Segure uma tarefa e solte em outro dia da semana ou do mês. Compromissos mudam de dia e mantêm o horário.</p>
+        <p>Tarefas sem data esperam na caixa até você escolher o dia.<br>Funciona com o dedo no celular e com o mouse no computador.</p>
+      </div>
+      <div class="frame frame--split span-6 start-7" style="background: linear-gradient(#e3ece6, #f1f5f2)">
+        <div class="stage stage--fade-br">
+          <div class="week og" role="img" aria-label="A semana de quinta a domingo; a tarefa Comprar o presente é arrastada da sexta para o sábado, onde um contorno verde marca o lugar">
+            <div class="col"><div class="d">Qui<strong>10</strong></div><div class="it"><b>19:00</b>Inglês</div></div>
+            <div class="col hj"><div class="d">Sex<strong>11</strong></div><div class="it"><b>09:00</b>Dentista</div><div class="it"><b>14:30</b>Reunião</div><div class="it"><span class="ck"></span>Pagar a luz</div></div>
+            <div class="col"><div class="d">Sáb<strong>12</strong></div><div class="drop"></div><div class="it lift"><span class="ck"></span>Comprar o presente</div></div>
+            <div class="col"><div class="d">Dom<strong>13</strong></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section ground-surface g2" style="--h: 2" id="aparelhos" data-moment="line-carries-colour" data-moment-opts='{"from": "base"}' aria-labelledby="aparelhos-h">
+    <div class="wrap">
+      <div class="group">
+      <div class="section-head">
+        <h2 id="aparelhos-h">Um app no celular e no computador. <span class="muted">Ele abre pelo navegador.</span></h2>
+      </div>
+      <div class="grid">
+        <article class="card card--open card--row span-6">
+          <h3 class="t-card">Instala na tela de início</h3>
+          <p>No iPhone, Compartilhar e Adicionar à Tela de Início. No Android e no computador, Instalar app.</p>
+          <div class="panel" data-fx="grain-gradient" data-fx-seed="41" data-fx-palette='{"bg":"#d6e3da","surface":"#e9f0eb","ink":"#23262b","muted":"#656a71","accent":"#6f9e86"}' data-fx-params='{"speed":0,"grainMotion":0,"calm":0.2,"calmX":0.5,"calmY":0.5,"tint":0.6,"contrast":0.5,"drift":0}'>
+            <div class="piece og install"><img src="icon-192.png" alt=""><p>Organizador<br><small>Adicionar à Tela de Início</small></p></div>
+          </div>
+        </article>
+        <article class="card card--open card--row span-6">
+          <h3 class="t-card">Abre sem internet</h3>
+          <p>Seus itens ficam guardados no aparelho. No metrô ou no avião, o dia abre do mesmo jeito.</p>
+          <div class="panel" data-fx="grain-gradient" data-fx-seed="57" data-fx-palette='{"bg":"#dde2e6","surface":"#eef1f3","ink":"#23262b","muted":"#656a71","accent":"#6f9e86"}' data-fx-params='{"speed":0,"grainMotion":0,"calm":0.2,"calmX":0.5,"calmY":0.5,"tint":0.6,"contrast":0.5,"drift":0}'>
+            <div class="piece og"><span class="off"><i></i>Sem conexão</span><div class="it"><b>09:00</b>Dentista</div><div class="it"><span class="ck"></span>Pagar a conta de luz</div></div>
+          </div>
+        </article>
+      </div>
+      </div>
+      <div class="grid">
+        <article class="card card--open card--row span-6">
+          <h3 class="t-card">Segue o modo escuro do aparelho</h3>
+          <p>Fica claro de dia e escuro à noite, como o celular. Também dá para escolher um dos dois no menu.</p>
+          <div class="panel" data-fx="grain-gradient" data-fx-seed="63" data-fx-palette='{"bg":"#c9d4cf","surface":"#e2e9e5","ink":"#23262b","muted":"#656a71","accent":"#6f9e86"}' data-fx-params='{"speed":0,"grainMotion":0,"calm":0.2,"calmX":0.5,"calmY":0.5,"tint":0.6,"contrast":0.5,"drift":0}'>
+            <div class="piece og dk"><div class="date"><span class="num">11</span><span class="wk">Sexta<small>dezembro</small></span></div><div class="it"><b>09:00</b>Dentista</div></div>
+          </div>
+        </article>
+        <article class="card card--open card--row span-6">
+          <h3 class="t-card">Marca hábitos com uma bolinha</h3>
+          <p>Toque na bolinha do dia. Na semana você vê os sete dias, e no mês uma linha mostra o quanto cumpriu.</p>
+          <div class="panel" data-fx="grain-gradient" data-fx-seed="72" data-fx-palette='{"bg":"#d9e2d4","surface":"#ebf0e8","ink":"#23262b","muted":"#656a71","accent":"#6f9e86"}' data-fx-params='{"speed":0,"grainMotion":0,"calm":0.2,"calmX":0.5,"calmY":0.5,"tint":0.6,"contrast":0.5,"drift":0}'>
+            <div class="piece og"><div class="it">Beber água<span style="margin-left:auto;display:flex;gap:5px"><i class="dot f"></i><i class="dot f"></i><i class="dot f"></i><i class="dot"></i><i class="dot f"></i><i class="dot"></i><i class="dot"></i></span></div><div class="it">Ler 10 minutos<span style="margin-left:auto;display:flex;gap:5px"><i class="dot"></i><i class="dot f"></i><i class="dot"></i><i class="dot f"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></span></div></div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="faq" aria-labelledby="faq-h">
+    <div class="wrap grid">
+      <div class="span-5 stack-4"><h2 id="faq-h">Perguntas sobre o Organizador</h2><p>O que fica no seu aparelho e o que ainda não existe.</p><a class="link" href="https://github.com/ryanbiondo33-droid/organize">Ver o código no GitHub</a><img src="icon-192.png" alt="Ícone do Organizador" width="64" height="64" style="border-radius:14px"></div>
+      <div class="faq span-6 start-7">
+        <div class="faq__item"><h3>Quanto custa?</h3><p>Nada. O Organizador é grátis, sem anúncios e sem plano pago.</p></div>
+        <div class="faq__item"><h3>Preciso criar uma conta?</h3><p>Não. Você abre e usa. Os itens ficam guardados no próprio aparelho.</p></div>
+        <div class="faq__item"><h3>O celular e o computador mostram os mesmos itens?</h3><p>Ainda não. Por enquanto cada aparelho guarda os seus. A sincronização entre aparelhos é a próxima etapa.</p></div>
+        <div class="faq__item"><h3>Funciona no iPhone?</h3><p>Sim, pelo Safari. Para abrir como app, toque em Compartilhar e depois em Adicionar à Tela de Início.</p></div>
+        <div class="faq__item"><h3>Funciona no computador do trabalho?</h3><p>Sim, em qualquer navegador atual: Chrome, Edge, Safari ou Firefox.</p></div>
+        <div class="faq__item"><h3>Tem lembretes e itens que se repetem?</h3><p>Ainda não. Lembretes, tarefas que se repetem e hábitos de alguns dias por semana estão nas próximas etapas.</p></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer closing footer--statement" id="contact" aria-labelledby="close-h">
+  <div class="wrap">
+    <div class="closing__cta close--type">
+      <div class="section-head">
+        <h2 id="close-h">Abra o Organizador no navegador</h2>
+        <p>Grátis, sem cadastro. No celular, instale em dois toques.</p>
+      </div>
+      <a class="btn btn--primary btn--xl btn--wide" href="https://ryanbiondo33-droid.github.io/organize/">Abrir o Organizador<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+    </div>
+    <div class="closing__links">
+      <div class="grid">
+        <div class="span-4 stack-4">
+          <a class="nav__logo" href="#top"><span class="mark" data-mark="ring" aria-hidden="true"></span>Organizador</a>
+          <p class="footer__lede">Agenda grátis de dia, semana e mês, com tarefas e hábitos.</p>
+        </div>
+        <div class="span-2 start-7 footer__col"><h3>Visões</h3><ul><li><a href="#app">Dia e semana</a></li><li><a href="#arrastar">Arrastar</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Aparelhos</h3><ul><li><a href="#aparelhos">Instalar</a></li><li><a href="#aparelhos">Sem internet</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Ajuda</h3><ul><li><a href="#faq">Perguntas</a></li><li><a href="https://github.com/ryanbiondo33-droid/organize">Código</a></li></ul></div>
+      </div>
+      <div class="footer__legal">
+        <span>&copy; 2026 Organizador</span>
+        <div class="socials"></div>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<nav class="actionbar" aria-label="Ações rápidas">
+  <a class="btn btn--primary" href="https://ryanbiondo33-droid.github.io/organize/">Abrir o Organizador</a>
+</nav>
+
+<script type="module" src="assets/system.js"></script>
+<script type="module" src="assets/motion/motion.js"></script>
+<script type="module" src="assets/layout/layout.js"></script>
+</body>
+</html>
