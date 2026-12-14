@@ -5,3 +5,8 @@ dist/
 *.zip
 *.bundle
 .netlify/
+# working copy of the taste-skill kit and its check output (the published page is organizador/public/sobre)
+landing/assets/
+landing/shots/
+landing/.taste-skill/*
+!landing/.taste-skill/waivers.json

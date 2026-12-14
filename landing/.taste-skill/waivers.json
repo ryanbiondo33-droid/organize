@@ -1,0 +1,2 @@
+[{ "check": "copy-headings", "target": "h2#arrastar-h", "reason": "the page is in Brazilian Portuguese; every heading names a thing (tarefas, app, hábitos, modo escuro, perguntas), but the check's noun list is English and flags all eleven" },
+ { "check": "scroll-reveal", "target": "closing__cta", "reason": "the 0.1 s colour change is the kit's own phone-bar hand-off in system.js when the close's button with the same action comes on screen; no page script reveals anything" }]
